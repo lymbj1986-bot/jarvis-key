@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JarvisCarNav 授权回调</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 20px; color: #1f2937; line-height: 1.6; }
+    .box { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; word-break: break-all; margin: 16px 0; }
+    button { background: #2563eb; color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-size: 15px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h2>车辆账号授权回调</h2>
+  <p id="status">正在读取授权返回参数...</p>
+  <div id="codeBox" class="box" style="display:none;"></div>
+  <button id="copyBtn" style="display:none;">一键复制完整回调网址</button>
+  <script>
+    const fullUrl = window.location.href;
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("code");
+    const err = params.get("error");
+    const status = document.getElementById("status");
+    const box = document.getElementById("codeBox");
+    const btn = document.getElementById("copyBtn");
+    if (err) {
+      status.textContent = "授权返回异常：" + err + " " + (params.get("error_description") || "");
+    } else if (code) {
+      status.textContent = "授权成功！请点击下方按钮复制完整网址，回到终端或助手完成保存：";
+      box.style.display = "block";
+      box.textContent = fullUrl;
+      btn.style.display = "inline-block";
+      btn.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(fullUrl);
+          btn.textContent = "已复制到剪贴板";
+        } catch (e) {
+          btn.textContent = "请手动长按上方网址复制";
+        }
+      };
+    } else {
+      status.textContent = "当前页面无授权参数（用于等待账号授权回调）。";
+    }
+  </script>
+</body>
+</html>
